@@ -20,9 +20,6 @@ extern "C"
 		static HidListener* Get() { return HidListener::listenerInstance; }
 
 	private:
-		HHOOK m_keyboardHook;
-		HHOOK m_mouseHook;
-
 		static HidListener* listenerInstance;
 	};
 #endif

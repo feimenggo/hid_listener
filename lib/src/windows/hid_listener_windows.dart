@@ -18,20 +18,51 @@ class WindowsHidListenerBackend extends HidListenerBackend {
     return _bindings.InitializeListeners();
   }
 
+  ReceivePort? _keyboardPort;
+  ReceivePort? _mousePort;
+
   @override
   bool registerKeyboard() {
-    final requests = ReceivePort()..listen(_keyboardProc);
-    final int nativePort = requests.sendPort.nativePort;
+    if (_keyboardPort != null) return true;
+    final port = ReceivePort()..listen(_keyboardProc);
+    if (!_bindings.SetKeyboardListener(port.sendPort.nativePort)) {
+      port.close();
+      return false;
+    }
+    _keyboardPort = port;
+    return true;
+  }
 
-    return _bindings.SetKeyboardListener(nativePort);
+  @override
+  bool unregisterKeyboard() {
+    _bindings.SetKeyboardListener(0);
+    _keyboardPort?.close();
+    _keyboardPort = null;
+    _lAltPressed = _rAltPressed = 0;
+    _lControlPressed = _rControlPressed = 0;
+    _lMetaPressed = _rMetaPressed = 0;
+    _lShiftPressed = _rShiftPressed = 0;
+    return true;
   }
 
   @override
   bool registerMouse() {
-    final requests = ReceivePort()..listen(_mouseProc);
-    final int nativePort = requests.sendPort.nativePort;
+    if (_mousePort != null) return true;
+    final port = ReceivePort()..listen(_mouseProc);
+    if (!_bindings.SetMouseListener(port.sendPort.nativePort)) {
+      port.close();
+      return false;
+    }
+    _mousePort = port;
+    return true;
+  }
 
-    return _bindings.SetMouseListener(nativePort);
+  @override
+  bool unregisterMouse() {
+    _bindings.SetMouseListener(0);
+    _mousePort?.close();
+    _mousePort = null;
+    return true;
   }
 
   void _keyboardProc(dynamic event) {

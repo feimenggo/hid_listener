@@ -45,7 +45,11 @@ abstract class HidListenerBackend {
   }
 
   void removeKeyboardListener(int listenerId) {
-    keyboardListeners.remove(listenerId);
+    if (keyboardListeners.remove(listenerId) != null &&
+        keyboardListeners.isEmpty &&
+        unregisterKeyboard()) {
+      _keyboardRegistered = false;
+    }
   }
 
   int? addMouseListener(void Function(MouseEvent) listener) {
@@ -59,12 +63,22 @@ abstract class HidListenerBackend {
   }
 
   void removeMouseListener(int listenerId) {
-    mouseListeners.remove(listenerId);
+    if (mouseListeners.remove(listenerId) != null &&
+        mouseListeners.isEmpty &&
+        unregisterMouse()) {
+      _mouseRegistered = false;
+    }
   }
 
   bool initialize();
   bool registerKeyboard();
   bool registerMouse();
+
+  @protected
+  bool unregisterKeyboard() => false;
+
+  @protected
+  bool unregisterMouse() => false;
 
   @protected
   HashMap<int, void Function(RawKeyEvent)> keyboardListeners =

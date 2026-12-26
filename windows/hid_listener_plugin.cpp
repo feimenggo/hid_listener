@@ -1,4 +1,5 @@
 #include "hid_listener_plugin.h"
+#include "hid_listener_windows.h"
 
 // This must be included before many other Windows headers.
 #include <windows.h>
@@ -35,7 +36,11 @@ void HidListenerPlugin::RegisterWithRegistrar(
 
 HidListenerPlugin::HidListenerPlugin() {}
 
-HidListenerPlugin::~HidListenerPlugin() {}
+HidListenerPlugin::~HidListenerPlugin() {
+  // 在 Flutter 关闭 Dart VM 前停止投递，窗口退出后仍有 runner 的析构兜底
+  SetKeyboardListener(0);
+  SetMouseListener(0);
+}
 
 void HidListenerPlugin::HandleMethodCall(
     const flutter::MethodCall<flutter::EncodableValue> &method_call,
